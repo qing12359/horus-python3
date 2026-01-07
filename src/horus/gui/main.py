@@ -63,7 +63,8 @@ class MainWindow(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self.on_close)
 
     def __del__(self):
-        logger.info("Finish application " + __title__)
+        return
+        # logger.info("Finish application " + __title__)
 
     def load_workbenches(self):
         self.toolbar = ToolbarConnection(self, self.on_connect, self.on_disconnect)

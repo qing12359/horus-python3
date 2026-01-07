@@ -55,36 +55,61 @@ try:
         CAMERA_MAX_WHITE_BALANCE_TEMP
     )
 except ImportError:
-    # Fallback values if camera module is not available
-    CAMERA_DEFAULT_BRIGHTNESS = -10
-    CAMERA_DEFAULT_CONTRAST = 10
-    CAMERA_DEFAULT_SATURATION = 6
-    CAMERA_EXPOSURE_TIME_ABSOLUTE = 256
-    CAMERA_DEFAULT_GAMMA = 150
-    CAMERA_DEFAULT_GAIN = 32
-    CAMERA_DEFAULT_SHARPNESS = 7
+    # --- 默认设置 (Defaults) ---
+    # 将默认亮度设为中间值 128 (0-255区间)
+    CAMERA_DEFAULT_BRIGHTNESS = 128
+    # 对比度不宜过高，32 是一个比较安全的起始值
+    CAMERA_DEFAULT_CONTRAST = 32
+    # 饱和度 64 通常能还原比较自然的色彩
+    CAMERA_DEFAULT_SATURATION = 64
+    # 绝对曝光时间：156 是一个常见的室内光线初始值（非强光，非暗室）
+    CAMERA_EXPOSURE_TIME_ABSOLUTE = 156
+    # Gamma 100 通常对应线性或标准 Gamma 曲线
+    CAMERA_DEFAULT_GAMMA = 100
+    # 默认增益设为 0 以获得最纯净画质（无噪点）
+    CAMERA_DEFAULT_GAIN = 0
+    # 锐度不宜过高，否则图像会有锯齿，24 是适中值
+    CAMERA_DEFAULT_SHARPNESS = 24
+    # 开启自动白平衡
     CAMERA_DEFAULT_WHITE_BALANCE_AUTO = True
-    CAMERA_DEFAULT_WHITE_BALANCE_TEMP = 6500
+    # 默认色温 4600K (接近日常室内荧光灯/自然光混合)
+    CAMERA_DEFAULT_WHITE_BALANCE_TEMP = 4600
+    # 2 代表 60Hz, 1 代表 50Hz (中国/欧洲选 1, 美国/日本选 2)
     CAMERA_DEFAULT_POWER_LINE_FREQUENCY = 1
+    # 1 通常代表手动模式，3 通常代表光圈优先/自动模式 (视具体驱动定义)
     CAMERA_AUTO_EXPOSURE = 1
-    # Fallback ranges
-    CAMERA_MIN_BRIGHTNESS = -10
-    CAMERA_MAX_BRIGHTNESS = 10
+
+    # --- 阈值范围 (Fallback Ranges) ---
+    # 范围修正为通用的 0-255，这是 UVC 协议的标准范围
+
+    CAMERA_MIN_BRIGHTNESS = 0
+    CAMERA_MAX_BRIGHTNESS = 255
+
     CAMERA_MIN_CONTRAST = 0
-    CAMERA_MAX_CONTRAST = 20
+    CAMERA_MAX_CONTRAST = 255
+
     CAMERA_MIN_SATURATION = 0
-    CAMERA_MAX_SATURATION = 10
-    CAMERA_MIN_EXPOSURE = 8
-    CAMERA_MAX_EXPOSURE = 16384
-    CAMERA_MIN_GAMMA = 100
-    CAMERA_MAX_GAMMA = 200
-    CAMERA_MIN_GAIN = 32
-    CAMERA_MAX_GAIN = 48
+    CAMERA_MAX_SATURATION = 255
+
+    # 曝光范围扩大：1 (最快快门) 到 10000 (慢快门)
+    # 之前的 8-16384 也可以，但 1-10000 更涵盖常规用途
+    CAMERA_MIN_EXPOSURE = 1
+    CAMERA_MAX_EXPOSURE = 10000
+
+    # Gamma 范围通常在 72 到 500 之间
+    CAMERA_MIN_GAMMA = 72
+    CAMERA_MAX_GAMMA = 500
+
+    # 增益范围修正为 0-255 (部分摄像头最高只到 100，但在 UI 上设 255 不会报错)
+    CAMERA_MIN_GAIN = 0
+    CAMERA_MAX_GAIN = 255
+
     CAMERA_MIN_SHARPNESS = 0
-    CAMERA_MAX_SHARPNESS = 10
+    CAMERA_MAX_SHARPNESS = 255
+
+    # 色温范围保持物理标准的 2800K (暖/黄) - 6500K (冷/白)
     CAMERA_MIN_WHITE_BALANCE_TEMP = 2800
     CAMERA_MAX_WHITE_BALANCE_TEMP = 6500
-
 
 class Settings(MutableMapping):
 

@@ -38,5 +38,5 @@ htmlcov/
 Thumbs.db
 
 # === Ignorowanie danych użytkownika ===
-*.local.json
+*.local
 

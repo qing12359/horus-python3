@@ -502,27 +502,20 @@ class LaserSegmentation(object):
         """Ulepszone wykrywanie linii Hough z lepszymi parametrami"""
         if image is None:
             return None
-            
         try:
             # Segmentacja z ulepszeniami
             segmented = self.compute_line_segmentation(image)
             if segmented is None:
                 return None
-            
             # Preprocessing dla Hough
             # Wykrywanie krawędzi
             edges = cv2.Canny(segmented, 50, 150, apertureSize=3)
-            
+
             # Ulepszone parametry Hough
-            lines = cv2.HoughLines(edges, 
-                                 rho=1, 
-                                 theta=np.pi/180, 
-                                 threshold=max(50, segmented.shape[0]//4),
-                                 min_theta=0,
-                                 max_theta=np.pi)
-            
+            lines = cv2.HoughLines(edges, rho=1, theta=np.pi/180, threshold=max(50, segmented.shape[0]//4), min_theta=0,
+                                   max_theta=np.pi)
             return lines
-            
+
         except Exception as e:
             print(f"Error in Hough lines: {e}")
             return None

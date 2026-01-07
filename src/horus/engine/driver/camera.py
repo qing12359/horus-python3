@@ -143,37 +143,52 @@ class Camera(object):
         self._hflip = True
         self._vflip = False
 
+    import platform  # 确保在文件头部导入了 platform
+
     def connect(self):
         logger.info("Connecting camera {0}".format(self.camera_id))
         self._is_connected = False
         self.initialize()
-        if system == 'Darwin':
+
+        # 获取当前操作系统名称
+        current_system = platform.system()
+
+        if system == 'Darwin':  # 保持原有的 Mac 逻辑
             for device in uvc.mac.Camera_List():
                 if device.src_id == self.camera_id:
                     self.controls = uvc.mac.Controls(device.uId)
+
         if self._capture is not None:
             print('self._capture is not None')
             self._capture.release()
-        self._capture = cv2.VideoCapture(self.camera_id)
-        
+        # --- 修复核心开始 ---
+        # 如果是 Windows，强制使用 DirectShow 接口解决步长错误
+        if current_system == 'Windows':
+            self._capture = cv2.VideoCapture(self.camera_id, cv2.CAP_DSHOW)
+        else:
+            # Mac/Linux 保持默认
+            self._capture = cv2.VideoCapture(self.camera_id)
+        # --- 修复核心结束 ---
         # Ustawienie domyślnego trybu exposure
+        # 注意：在 DSHOW 模式下，某些属性设置可能需要一点延迟或在读取一帧后生效
         self._capture.set(cv2.CAP_PROP_AUTO_EXPOSURE, CAMERA_AUTO_EXPOSURE)
         print(self._capture.get(cv2.CAP_PROP_AUTO_EXPOSURE))
-        
         print(('Camera ID %s' % self.camera_id))
         time.sleep(0.2)
         if not self._capture.isOpened():
             time.sleep(1)
-            self._capture.open(self.camera_id)
+            # 重新打开时也要保持同样的逻辑
+            if current_system == 'Windows':
+                self._capture.open(self.camera_id, cv2.CAP_DSHOW)
+            else:
+                self._capture.open(self.camera_id)
         if self._capture.isOpened():
             self._is_connected = True
             self._check_video()
             self._check_camera()
             self._check_driver()
-            
             # Zastosowanie wszystkich domyślnych ustawień po połączeniu
             self._apply_default_settings()
-            
             logger.info(" Done")
         else:
             raise CameraNotConnected()
