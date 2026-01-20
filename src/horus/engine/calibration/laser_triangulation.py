@@ -138,7 +138,8 @@ class PlaneDetection(object):
         normal = numpy.linalg.svd(M)[0][:, 2]
         if normal[2] < 0:
             normal *= -1
-        dist = np.dot(normal, Xm)
+        # 强制将 Xm 展平为一维数组，使其形状变为 (3,)，与 normal 匹配
+        dist = np.dot(normal, np.asarray(Xm).flatten())
         return dist, normal, M
 
     def residuals(self, model, X):
@@ -200,5 +201,6 @@ def save_point_cloud_stream(stream, point_cloud):
     frame += b"property list uchar int vertex_indices\n"
     frame += b"end_header\n"
     for point in point_cloud:
-        frame += struct.pack("<fffBBB", point[0], point[1], point[2], 255, 0, 0)
+        p_flat = np.asarray(point).flatten()  # 强制变成 [x, y, z]
+        frame += struct.pack("<fffBBB", p_flat[0], p_flat[1], p_flat[2], 255, 0, 0)
     stream.write(frame)

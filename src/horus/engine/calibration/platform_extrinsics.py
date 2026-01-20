@@ -76,6 +76,27 @@ class PlatformExtrinsics(MovingCalibration):
         self.z = np.array(self.z)
         points = list(zip(self.x, self.y, self.z))
 
+        # if len(points) > 4:
+        #     # Fitting a plane
+        #     point, normal = fit_plane(points)
+        #     if normal[1] > 0:
+        #         normal = -normal
+        #     # Fitting a circle inside the plane
+        #     center, self.R, circle = fit_circle(point, normal, points)
+        #     # Get real origin
+        #     self.t = center - self.pattern.origin_distance * np.array(normal)
+        #
+        #     logger.info("Platform calibration ")
+        #     logger.info(" Translation: " + str(self.t))
+        #     logger.info(" Rotation: " + str(self.R).replace('\n', ''))
+        #     logger.info(" Normal: " + str(normal))
+
+        # ... (原有代码不变) ...
+        # === [调试代码 START] ===
+        print(f"DEBUG: 捕捉到的点数量: {len(points)}")
+        if len(points) <= 4:
+            print("DEBUG: 失败原因 -> 点太少，摄像头可能没看清棋盘格！")
+        # === [调试代码 END] ===
         if len(points) > 4:
             # Fitting a plane
             point, normal = fit_plane(points)
@@ -86,16 +107,19 @@ class PlatformExtrinsics(MovingCalibration):
             # Get real origin
             self.t = center - self.pattern.origin_distance * np.array(normal)
 
-            logger.info("Platform calibration ")
-            logger.info(" Translation: " + str(self.t))
-            logger.info(" Rotation: " + str(self.R).replace('\n', ''))
-            logger.info(" Normal: " + str(normal))
+            # === [调试代码 START] ===
+            dist_error = np.linalg.norm(self.t - estimated_t)
+            print(f"DEBUG: 计算出的 t: {self.t}")
+            print(f"DEBUG: 预估的 t: {estimated_t}")
+            print(f"DEBUG: 偏差距离: {dist_error} (阈值是 100)")
+            if dist_error >= 100:
+                print("DEBUG: 失败原因 -> 偏差太大，超过了 100！")
+            # === [调试代码 END] ===
 
         if self._is_calibrating and self.t is not None and \
            np.linalg.norm(self.t - estimated_t) < 100:
             response = (True, (self.R, self.t, center, point, normal,
                         [self.x, self.y, self.z], circle))
-
         else:
             if self._is_calibrating:
                 response = (False, PlatformExtrinsicsError())
@@ -117,7 +141,11 @@ class PlatformExtrinsics(MovingCalibration):
 
 
 def distance2plane(p0, n0, p):
-    return np.dot(np.array(n0), np.array(p) - np.array(p0))
+    # 强制将输入转换为一维数组，解决维度不匹配导致生成矩阵的问题
+    n0 = np.asarray(n0).flatten()
+    p0 = np.asarray(p0).flatten()
+    p = np.asarray(p).flatten()
+    return np.dot(n0, p - p0)
 
 
 def residuals_plane(parameters, data_point):

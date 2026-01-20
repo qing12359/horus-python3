@@ -14,14 +14,14 @@
         "camera_matrix": {
             "value": [
                 [
-                    1308.0,
+                    1430.659,
                     0.0,
-                    548.0
+                    430.643
                 ],
                 [
                     0.0,
-                    1308.0,
-                    676.0
+                    1413.971,
+                    638.504
                 ],
                 [
                     0.0,
@@ -42,18 +42,18 @@
             "value": 1280
         },
         "distance_left": {
-            "value": 162.21908936232623
+            "value": 65.11398556949722
         },
         "distance_right": {
-            "value": 166.93076731834674
+            "value": 145.79939965778837
         },
         "distortion_vector": {
             "value": [
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0
+                0.086,
+                -0.206,
+                -0.003,
+                -0.013,
+                1.524
             ]
         },
         "estimated_size": {
@@ -64,20 +64,20 @@
             ]
         },
         "laser_triangulation_hash": {
-            "value": ""
+            "value": "20377f2d14bb0a843e0d491e769e6d65"
         },
         "normal_left": {
             "value": [
-                -0.8120762650438749,
-                0.009968427234512078,
-                0.5834661688657369
+                -0.3472820207117484,
+                0.9092376494154792,
+                0.2295258045967365
             ]
         },
         "normal_right": {
             "value": [
-                0.8133433338639207,
-                -0.0037366174072172575,
-                0.5817719991108845
+                0.8815022808636044,
+                -0.05304310923387401,
+                0.4691909604788512
             ]
         },
         "pattern_columns": {
@@ -99,32 +99,32 @@
             "value": 13.0
         },
         "platform_extrinsics_hash": {
-            "value": "768282041c850fd16fc80fb3c86bc7a0"
+            "value": "20377f2d14bb0a843e0d491e769e6d65"
         },
         "rotation_matrix": {
             "value": [
                 [
                     0.0,
-                    0.0,
-                    0.0
+                    0.9996160943817621,
+                    -0.027706747426432057
                 ],
                 [
-                    -0.005428002048589774,
-                    -0.01045511799761367,
-                    -0.9999306112433085
+                    -0.002785109121749006,
+                    -0.027706639967919788,
+                    -0.9996122174467796
                 ],
                 [
-                    -0.9999852682883685,
-                    5.675123795216706e-05,
-                    0.005427705365666571
+                    -0.9999961215760689,
+                    7.716631499135173e-05,
+                    0.0027840399027097605
                 ]
             ]
         },
         "translation_vector": {
             "value": [
-                -1.29715820305884,
-                93.08165280148962,
-                300.8606837139707
+                15.724596893244009,
+                91.42590621609119,
+                298.4580894497102
             ]
         },
         "use_distortion": {
@@ -216,13 +216,18 @@
             "value": "English"
         },
         "last_clear_log_date": {
-            "value": "2026-01-07 11:38:10"
+            "value": "2026-01-20 10:35:38"
         },
         "last_file": {
-            "value": ""
+            "value": "D:\\horus-develop\\model\\1.20\u5c0f\u91d1\u4eba0.ply"
         },
         "last_files": {
-            "value": []
+            "value": [
+                "D:\\horus-develop\\Horus\\mode\\right.ply",
+                "D:\\horus-develop\\model\\\u5c0f\u91d1\u4eba-0.9.ply",
+                "D:\\horus-develop\\Horus\\mode\\Bluetooth headset2.ply",
+                "D:\\horus-develop\\model\\1.20\u5c0f\u91d1\u4eba0.ply"
+            ]
         },
         "last_profile": {
             "value": ""
@@ -260,7 +265,7 @@
             "value": true
         },
         "view_mode_advanced": {
-            "value": false
+            "value": true
         },
         "view_scanning_panel": {
             "value": true
@@ -272,7 +277,7 @@
             "value": true
         },
         "workbench": {
-            "value": "calibration"
+            "value": "scanning"
         }
     },
     "profile_settings": {
@@ -291,7 +296,7 @@
         "blur_value_calibration": {
             "max_value": 10,
             "min_value": 0,
-            "value": 2
+            "value": 1
         },
         "blur_value_scanning": {
             "max_value": 10,
@@ -301,7 +306,7 @@
         "brightness_control": {
             "max_value": 255,
             "min_value": 0,
-            "value": 56
+            "value": 128
         },
         "brightness_laser_calibration": {
             "max_value": 255,
@@ -327,7 +332,7 @@
             "value": "Laser"
         },
         "capture_mode_scanning": {
-            "value": "Laser"
+            "value": "Texture"
         },
         "capture_texture": {
             "value": true
@@ -335,7 +340,7 @@
         "contrast_control": {
             "max_value": 255,
             "min_value": 0,
-            "value": 85
+            "value": 32
         },
         "contrast_laser_calibration": {
             "max_value": 255,
@@ -355,13 +360,13 @@
         "contrast_texture_scanning": {
             "max_value": 255,
             "min_value": 0,
-            "value": 62
+            "value": 32
         },
         "current_panel_adjustment": {
-            "value": "calibration_segmentation"
+            "value": "scan_segmentation"
         },
         "current_panel_calibration": {
-            "value": "scanner_autocheck"
+            "value": "camera_intrinsics"
         },
         "current_panel_control": {
             "value": "laser_control"
@@ -370,7 +375,7 @@
             "value": "scan_parameters"
         },
         "current_video_mode_adjustment": {
-            "value": "Laser"
+            "value": "Gray"
         },
         "enable_button": {
             "value": ""
@@ -378,7 +383,7 @@
         "exposure_control": {
             "max_value": 64,
             "min_value": 1,
-            "value": 8
+            "value": 64
         },
         "exposure_laser_calibration": {
             "max_value": 64,
@@ -398,7 +403,7 @@
         "exposure_texture_scanning": {
             "max_value": 64,
             "min_value": 1,
-            "value": 22
+            "value": 64
         },
         "frame_rate": {
             "value": 30
@@ -449,7 +454,7 @@
             "value": 90.0
         },
         "motor_step_scanning": {
-            "value": 0.45
+            "value": 1.8
         },
         "move_button": {
             "value": ""
@@ -487,17 +492,17 @@
         "roi_diameter": {
             "max_value": 250,
             "min_value": 0,
-            "value": 200
+            "value": 124
         },
         "roi_height": {
             "max_value": 250,
             "min_value": 0,
-            "value": 200
+            "value": 131
         },
         "saturation_control": {
             "max_value": 255,
             "min_value": 0,
-            "value": 82
+            "value": 64
         },
         "saturation_laser_calibration": {
             "max_value": 255,
@@ -517,7 +522,7 @@
         "saturation_texture_scanning": {
             "max_value": 255,
             "min_value": 0,
-            "value": 85
+            "value": 64
         },
         "save_image_button": {
             "value": ""
@@ -547,7 +552,7 @@
         "threshold_value_calibration": {
             "max_value": 255,
             "min_value": 0,
-            "value": 30
+            "value": 59
         },
         "threshold_value_scanning": {
             "max_value": 255,
@@ -555,13 +560,13 @@
             "value": 50
         },
         "use_laser": {
-            "value": "Both"
+            "value": "Right"
         },
         "use_roi": {
-            "value": false
+            "value": true
         },
         "video_scanning": {
-            "value": "Texture"
+            "value": "Line"
         },
         "white_balance_auto_control": {
             "value": true
@@ -580,7 +585,7 @@
         "window_value_calibration": {
             "max_value": 30,
             "min_value": 0,
-            "value": 5
+            "value": 10
         },
         "window_value_scanning": {
             "max_value": 30,

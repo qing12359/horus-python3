@@ -34,7 +34,7 @@ class LaserSegmentation(object):
         self.window_enable = True # Domyślnie włączone
         self.window_value = 5     # Lepszy domyślny rozmiar okna
         self.refinement_method = 'SGF'
-        
+
         # Nowe parametry dla lepszej segmentacji
         self.adaptive_threshold = True
         self.morphological_ops = True
@@ -88,25 +88,25 @@ class LaserSegmentation(object):
         """Ulepszone wykrywanie punktów 2D z lepszą segmentacją"""
         if image is None:
             return (None, None), None
-            
+
         try:
             # Segmentacja linii lasera
             segmented_image = self.compute_line_segmentation(image)
             if segmented_image is None:
                 return (None, None), None
-            
+
             # Wykrywanie maksimów z wagami intensywności
             points_2d = self._advanced_peak_detection(segmented_image)
-            
+
             if points_2d is None or len(points_2d[0]) == 0:
                 return (None, None), segmented_image
-            
+
             u, v = points_2d
-            
+
             # Usuwanie outlierów
             if self.outlier_removal and len(u) > 10:
                 u, v = self._remove_outliers(u, v)
-            
+
             # Refinement
             if len(u) > 1:
                 if self.refinement_method == 'SGF':
@@ -115,9 +115,9 @@ class LaserSegmentation(object):
                     u, v = self._improved_ransac(u, v)
                 elif self.refinement_method == 'POLYNOMIAL':
                     u, v = self._polynomial_fitting(u, v)
-            
+
             return (u, v), segmented_image
-            
+
         except Exception as e:
             print(f"Error in compute_2d_points: {e}")
             return (None, None), None
@@ -126,36 +126,36 @@ class LaserSegmentation(object):
         """Ulepszona segmentacja linii lasera"""
         if image is None:
             return None
-            
+
         try:
             # Apply ROI mask
             if roi_mask:
                 image = self.point_cloud_roi.mask_image(image)
-            
+
             # Preprocessing - redukcja szumów
             if len(image.shape) == 3:
                 image = cv2.bilateralFilter(image, 5, 80, 80)
-            
+
             # Obtain red channel
             red_channel = self._obtain_red_channel(image)
             if red_channel is None:
                 return None
-            
+
             # Adaptacyjne progowanie
             if self.adaptive_threshold:
                 red_channel = self._adaptive_threshold_processing(red_channel)
             else:
                 red_channel = self._threshold_image(red_channel)
-            
+
             # Operacje morfologiczne
             if self.morphological_ops:
                 red_channel = self._morphological_operations(red_channel)
-            
+
             # Window mask z ulepszoną logiką
             red_channel = self._improved_window_mask(red_channel)
-            
+
             return red_channel
-            
+
         except Exception as e:
             print(f"Error in line segmentation: {e}")
             return None
@@ -193,7 +193,7 @@ class LaserSegmentation(object):
         try:
             # Otsu's thresholding dla automatycznego progu
             _, otsu_thresh = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-            
+
             # Kombinacja z manualnym progiem
             if self.threshold_enable:
                 manual_thresh = cv2.threshold(image, self.threshold_value, 255, cv2.THRESH_TOZERO)[1]
@@ -201,15 +201,15 @@ class LaserSegmentation(object):
                 combined = cv2.bitwise_or(otsu_thresh, manual_thresh)
             else:
                 combined = otsu_thresh
-            
+
             # Blur jeśli włączony
             if self.blur_enable:
                 combined = cv2.GaussianBlur(combined, (self.blur_value, self.blur_value), 0)
                 # Ponowne progowanie po blur
                 combined = cv2.threshold(combined, self.threshold_value // 2, 255, cv2.THRESH_TOZERO)[1]
-            
+
             return combined
-            
+
         except Exception as e:
             print(f"Error in adaptive threshold: {e}")
             return self._threshold_image(image)
@@ -235,13 +235,13 @@ class LaserSegmentation(object):
             # Kernel dla operacji morfologicznych
             kernel_line = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 3))
             kernel_noise = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-            
+
             # Zamknięcie małych dziur w linii
             image = cv2.morphologyEx(image, cv2.MORPH_CLOSE, kernel_line)
-            
+
             # Usunięcie małych szumów
             image = cv2.morphologyEx(image, cv2.MORPH_OPEN, kernel_noise)
-            
+
             return image
         except Exception as e:
             print(f"Error in morphological operations: {e}")
@@ -251,33 +251,33 @@ class LaserSegmentation(object):
         """Ulepszona maska okna z lepszą logiką"""
         if not self.window_enable or image is None:
             return image
-            
+
         try:
             h, w = image.shape
             result = np.zeros_like(image)
-            
+
             for i in range(h):
                 row = image[i, :]
                 if np.max(row) > 0:
                     # Znajdź wszystkie maksima lokalne
-                    peaks, properties = signal.find_peaks(row, 
+                    peaks, properties = signal.find_peaks(row,
                                                         height=self.threshold_value,
                                                         width=self.min_laser_width,
                                                         distance=10)
-                    
+
                     for peak in peaks:
                         # Określ szerokość okna na podstawie intensywności
                         intensity = row[peak]
-                        adaptive_window = max(self.window_value, 
-                                            min(self.max_laser_width, 
+                        adaptive_window = max(self.window_value,
+                                            min(self.max_laser_width,
                                                 int(self.window_value * intensity / 255.0 * 2)))
-                        
+
                         left = max(0, peak - adaptive_window)
                         right = min(w, peak + adaptive_window + 1)
                         result[i, left:right] = image[i, left:right]
-            
+
             return result
-            
+
         except Exception as e:
             print(f"Error in window mask: {e}")
             return self._original_window_mask(image)
@@ -300,14 +300,14 @@ class LaserSegmentation(object):
         """Zaawansowane wykrywanie maksimów z wagami"""
         try:
             h, w = image.shape
-            
+
             # Suma intensywności w każdym wierszu
             row_sums = image.sum(axis=1)
             valid_rows = np.where(row_sums > 0)[0]
-            
+
             if len(valid_rows) == 0:
                 return None
-            
+
             if self.intensity_weighting:
                 # Wagi oparte na intensywności
                 weights = np.arange(w, dtype=np.float32)
@@ -316,9 +316,9 @@ class LaserSegmentation(object):
             else:
                 # Standardowe centrum masy
                 u_coords = (self.calibration_data.weight_matrix * image).sum(axis=1)[valid_rows] / row_sums[valid_rows]
-            
+
             return u_coords, valid_rows
-            
+
         except Exception as e:
             print(f"Error in peak detection: {e}")
             # Fallback do oryginalnej metody
@@ -334,16 +334,16 @@ class LaserSegmentation(object):
         try:
             if len(u) < 10:
                 return u, v
-                
+
             # Oblicz IQR dla współrzędnych u
             q1, q3 = np.percentile(u, [25, 75])
             iqr = q3 - q1
             lower_bound = q1 - 1.5 * iqr
             upper_bound = q3 + 1.5 * iqr
-            
+
             # Filtruj outlierów
             mask = (u >= lower_bound) & (u <= upper_bound)
-            
+
             # Dodatkowe filtrowanie na podstawie ciągłości
             if len(v) > 2:
                 v_diff = np.diff(v)
@@ -352,9 +352,9 @@ class LaserSegmentation(object):
                 # Rozszerz maskę o pierwszy element
                 diff_mask = np.concatenate([[True], diff_mask])
                 mask = mask & diff_mask
-            
+
             return u[mask], v[mask]
-            
+
         except Exception as e:
             print(f"Error removing outliers: {e}")
             return u, v
@@ -364,29 +364,29 @@ class LaserSegmentation(object):
         try:
             if len(u) <= 1:
                 return u, v
-            
+
             # Dynamiczny dobór parametrów
             adaptive_sigma = max(0.5, min(3.0, len(u) / 100.0))
-            
+
             # Wykryj segmenty na podstawie przerw w danych
             v_diff = np.diff(v)
             gap_threshold = np.median(v_diff) * 3 if len(v_diff) > 0 else 5
             gap_indices = np.where(v_diff > gap_threshold)[0] + 1
-            
+
             # Dodaj początek i koniec
             segment_boundaries = np.concatenate([[0], gap_indices, [len(v)]])
-            
+
             filtered_u = np.array([])
             filtered_v = np.array([])
-            
+
             for i in range(len(segment_boundaries) - 1):
                 start_idx = segment_boundaries[i]
                 end_idx = segment_boundaries[i + 1]
-                
+
                 if end_idx - start_idx > 2:  # Minimum 3 punkty dla segmentu
                     segment_u = u[start_idx:end_idx]
                     segment_v = v[start_idx:end_idx]
-                    
+
                     # Filtracja Gaussa z adaptacyjnym sigma
                     segment_length = end_idx - start_idx
                     if segment_length > 5:
@@ -394,12 +394,12 @@ class LaserSegmentation(object):
                         filtered_segment_u = scipy.ndimage.gaussian_filter1d(segment_u, sigma=sigma)
                     else:
                         filtered_segment_u = segment_u
-                    
+
                     filtered_u = np.concatenate([filtered_u, filtered_segment_u])
                     filtered_v = np.concatenate([filtered_v, segment_v])
-            
+
             return filtered_u, filtered_v.astype(int)
-            
+
         except Exception as e:
             print(f"Error in improved SGF: {e}")
             return self._original_sgf(u, v, image)
@@ -413,7 +413,7 @@ class LaserSegmentation(object):
                 f = np.array([])
                 s = image.sum(axis=1)
                 segments = [s[_r] for _r in np.ma.clump_unmasked(np.ma.masked_equal(s, 0))]
-                
+
                 for segment in segments:
                     j = len(segment)
                     if j > 0:
@@ -431,11 +431,11 @@ class LaserSegmentation(object):
         try:
             if len(u) <= 3:
                 return u, v
-            
+
             # Przygotuj dane
             X = v.reshape(-1, 1).astype(np.float32)
             y = u.astype(np.float32)
-            
+
             # RANSAC z lepszymi parametrami
             ransac = RANSACRegressor(
                 estimator=None,  # Używa LinearRegression
@@ -444,21 +444,21 @@ class LaserSegmentation(object):
                 max_trials=100,
                 random_state=42
             )
-            
+
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 ransac.fit(X, y)
-            
+
             # Przewiduj dla wszystkich punktów
             u_fitted = ransac.predict(X)
-            
+
             # Zachowaj tylko inliers z pewną tolerancją
             residuals = np.abs(y - u_fitted)
             threshold = np.percentile(residuals, 85)  # 85% najlepszych punktów
             mask = residuals <= threshold
-            
+
             return u_fitted[mask], v[mask]
-            
+
         except Exception as e:
             print(f"Error in improved RANSAC: {e}")
             return self._original_ransac(u, v)
@@ -482,43 +482,32 @@ class LaserSegmentation(object):
         try:
             if len(u) < degree + 1:
                 return u, v
-            
+
             # Dopasuj wielomian
             coeffs = np.polyfit(v, u, degree)
             u_fitted = np.polyval(coeffs, v)
-            
+
             # Filtruj punkty na podstawie błędu dopasowania
             residuals = np.abs(u - u_fitted)
             threshold = np.percentile(residuals, 90)
             mask = residuals <= threshold
-            
+
             return u_fitted[mask], v[mask]
-            
+
         except Exception as e:
             print(f"Error in polynomial fitting: {e}")
             return u, v
 
     def compute_hough_lines(self, image):
-        """Ulepszone wykrywanie linii Hough z lepszymi parametrami"""
-        if image is None:
-            return None
-        try:
-            # Segmentacja z ulepszeniami
-            segmented = self.compute_line_segmentation(image)
-            if segmented is None:
-                return None
-            # Preprocessing dla Hough
-            # Wykrywanie krawędzi
-            edges = cv2.Canny(segmented, 50, 150, apertureSize=3)
-
-            # Ulepszone parametry Hough
-            lines = cv2.HoughLines(edges, rho=1, theta=np.pi/180, threshold=max(50, segmented.shape[0]//4), min_theta=0,
-                                   max_theta=np.pi)
+        if image is not None:
+            image = self.compute_line_segmentation(image)
+            lines = cv2.HoughLines(image, 1, np.pi / 180, 120)
+            # if lines is not None:
+            #   rho, theta = lines[0][0]
+            #   ## Calculate coordinates
+            #   u1 = rho / np.cos(theta)
+            #   u2 = u1 - height * np.tan(theta)
             return lines
-
-        except Exception as e:
-            print(f"Error in Hough lines: {e}")
-            return None
 
     # Zachowaj oryginalną klasę LinearLeastSquares2D
     class LinearLeastSquares2D(object):
@@ -540,7 +529,7 @@ class LaserSegmentation(object):
                     theta = math.atan2(data[1, 0] - data[0, 0], data[1, 1] - data[0, 1])
                 else:
                     return None, None
-                    
+
                 theta = (theta + math.pi * 5 / 2) % (2 * math.pi)
                 d = x0 * math.sin(theta) + y0 * math.cos(theta)
                 return d, theta
@@ -577,40 +566,40 @@ class LaserSegmentation(object):
         try:
             if data.shape[0] < min_samples:
                 return None, None
-                
+
             best_model = None
             best_inlier_num = 0
             best_inliers = None
             data_idx = np.arange(data.shape[0])
-            
+
             for trial in range(max_trials):
                 # Losowy wybór próbek
                 sample_indices = np.random.choice(data.shape[0], min_samples, replace=False)
                 sample = data[sample_indices]
-                
+
                 if model_class.is_degenerate(sample):
                     continue
-                    
+
                 sample_model = model_class.fit(sample)
                 if sample_model[0] is None or sample_model[1] is None:
                     continue
-                    
+
                 sample_model_residuals = model_class.residuals(sample_model, data)
                 sample_model_inliers = data_idx[sample_model_residuals < threshold]
                 inlier_num = sample_model_inliers.shape[0]
-                
+
                 if inlier_num > best_inlier_num:
                     best_inlier_num = inlier_num
                     best_inliers = sample_model_inliers
                     best_model = sample_model
-            
+
             if best_inliers is not None and len(best_inliers) >= min_samples:
                 # Ponowne dopasowanie z wszystkimi inliers
                 final_model = model_class.fit(data[best_inliers])
                 return final_model
-            
+
             return best_model
-            
+
         except Exception as e:
             print(f"Error in RANSAC: {e}")
             return None, None
