@@ -104,16 +104,16 @@ class PointCloudROI(object):
             thickness_hiden = 1
             cy = self.calibration_data.camera_matrix[1][2]
 
-            center_up_u = self._no_trimmed_umin + \
-                (self._no_trimmed_umax - self._no_trimmed_umin) / 2
-            center_up_v = self._upper_vmin + (self._upper_vmax - self._upper_vmin) / 2
-            center_down_u = self._no_trimmed_umin + \
-                (self._no_trimmed_umax - self._no_trimmed_umin) / 2
-            center_down_v = self._lower_vmax + (self._lower_vmin - self._lower_vmax) / 2
-            axes_up = ((self._no_trimmed_umax - self._no_trimmed_umin) / 2,
-                       ((self._upper_vmax - self._upper_vmin) / 2))
-            axes_down = ((self._no_trimmed_umax - self._no_trimmed_umin) / 2,
-                         ((self._lower_vmin - self._lower_vmax) / 2))
+            center_up_u = int(self._no_trimmed_umin + \
+                (self._no_trimmed_umax - self._no_trimmed_umin) / 2)
+            center_up_v = int(self._upper_vmin + (self._upper_vmax - self._upper_vmin) / 2)
+            center_down_u = int(self._no_trimmed_umin + \
+                (self._no_trimmed_umax - self._no_trimmed_umin) / 2)
+            center_down_v = int(self._lower_vmax + (self._lower_vmin - self._lower_vmax) / 2)
+            axes_up = (int((self._no_trimmed_umax - self._no_trimmed_umin) / 2),
+                       int((self._upper_vmax - self._upper_vmin) / 2))
+            axes_down = (int((self._no_trimmed_umax - self._no_trimmed_umin) / 2),
+                         int((self._lower_vmin - self._lower_vmax) / 2))
 
             # upper ellipse
             if (center_up_v < cy):
@@ -134,18 +134,18 @@ class PointCloudROI(object):
                         axes_down, 0, 0, 180, (0, 100, 200), thickness)
 
             # cylinder lines
-            cv2.line(image, (self._no_trimmed_umin, center_up_v),
-                     (self._no_trimmed_umin, center_down_v), (0, 100, 200), thickness)
-            cv2.line(image, (self._no_trimmed_umax, center_up_v),
-                     (self._no_trimmed_umax, center_down_v), (0, 100, 200), thickness)
+            cv2.line(image, (int(self._no_trimmed_umin), center_up_v),
+                     (int(self._no_trimmed_umin), center_down_v), (0, 100, 200), thickness)
+            cv2.line(image, (int(self._no_trimmed_umax), center_up_v),
+                     (int(self._no_trimmed_umax), center_down_v), (0, 100, 200), thickness)
 
             # view center
             if axes_up[0] <= 0 or axes_up[1] <= 0:
                 axes_up_center = (20, 1)
                 axes_down_center = (20, 1)
             else:
-                axes_up_center = (20, axes_up[1] * 20 / axes_up[0])
-                axes_down_center = (20, axes_down[1] * 20 / axes_down[0])
+                axes_up_center = (20, int(axes_up[1] * 20 / axes_up[0]))
+                axes_down_center = (20, int(axes_down[1] * 20 / axes_down[0]))
 
             # upper center
             cv2.ellipse(image, (self._center_u, min(center_up_v, self._center_v)),

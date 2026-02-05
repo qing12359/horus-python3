@@ -78,7 +78,7 @@ def load_scene(filename):
         header = ''
 
         while line != 'end_header\n' and line != '':
-            line = f.readline()
+            line = f.readline().decode('utf-8')
             header += line
         # Discart faces
         header = header.split('element face ')[0].split('\n')

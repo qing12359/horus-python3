@@ -216,17 +216,17 @@
             "value": "English"
         },
         "last_clear_log_date": {
-            "value": "2026-01-20 10:35:38"
+            "value": "2026-02-02 13:54:54"
         },
         "last_file": {
-            "value": "D:\\horus-develop\\model\\1.20\u5c0f\u91d1\u4eba0.ply"
+            "value": "D:\\horus-develop\\model\\\u732b.ply"
         },
         "last_files": {
             "value": [
-                "D:\\horus-develop\\Horus\\mode\\right.ply",
-                "D:\\horus-develop\\model\\\u5c0f\u91d1\u4eba-0.9.ply",
-                "D:\\horus-develop\\Horus\\mode\\Bluetooth headset2.ply",
-                "D:\\horus-develop\\model\\1.20\u5c0f\u91d1\u4eba0.ply"
+                "D:\\horus-develop\\model\\\u5c0f\u91d1\u4eba_cleaned.ply",
+                "D:\\horus-develop\\horus3\\PC0.ply",
+                "D:\\horus-develop\\model\\\u9f20\u68072.ply",
+                "D:\\horus-develop\\model\\\u732b.ply"
             ]
         },
         "last_profile": {
@@ -306,7 +306,7 @@
         "brightness_control": {
             "max_value": 255,
             "min_value": 0,
-            "value": 128
+            "value": 144
         },
         "brightness_laser_calibration": {
             "max_value": 255,
@@ -363,19 +363,19 @@
             "value": 32
         },
         "current_panel_adjustment": {
-            "value": "scan_segmentation"
+            "value": "scan_capture"
         },
         "current_panel_calibration": {
             "value": "camera_intrinsics"
         },
         "current_panel_control": {
-            "value": "laser_control"
+            "value": "camera_control"
         },
         "current_panel_scanning": {
-            "value": "scan_parameters"
+            "value": "point_cloud_roi"
         },
         "current_video_mode_adjustment": {
-            "value": "Gray"
+            "value": "Laser"
         },
         "enable_button": {
             "value": ""
@@ -383,7 +383,7 @@
         "exposure_control": {
             "max_value": 64,
             "min_value": 1,
-            "value": 64
+            "value": 6
         },
         "exposure_laser_calibration": {
             "max_value": 64,
@@ -403,7 +403,7 @@
         "exposure_texture_scanning": {
             "max_value": 64,
             "min_value": 1,
-            "value": 64
+            "value": 15
         },
         "frame_rate": {
             "value": 30
@@ -492,12 +492,12 @@
         "roi_diameter": {
             "max_value": 250,
             "min_value": 0,
-            "value": 124
+            "value": 170
         },
         "roi_height": {
             "max_value": 250,
             "min_value": 0,
-            "value": 131
+            "value": 149
         },
         "saturation_control": {
             "max_value": 255,

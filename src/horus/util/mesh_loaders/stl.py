@@ -30,6 +30,7 @@ from horus.util import model
 def _load_ascii(mesh, stream):
     cnt = 0
     for lines in stream:
+        lines = lines.decode('utf-8', errors='replace')
         for line in lines.split('\r'):
             if 'vertex' in line:
                 cnt += 1
@@ -38,6 +39,7 @@ def _load_ascii(mesh, stream):
     cnt = 0
     data = [None, None, None]
     for lines in stream:
+        lines = lines.decode('utf-8', errors='replace')
         for line in lines.split('\r'):
             if 'vertex' in line:
                 data[cnt] = line.split()[1:]
@@ -73,7 +75,7 @@ def load_scene(filename):
     obj = model.Model(filename)
     m = obj._add_mesh()
     with open(filename, "rb") as f:
-        if f.read(5).lower() == "solid":
+        if f.read(5).lower() == b"solid":
             _load_ascii(m, f)
         else:
             _load_binary(m, f)
